@@ -17,6 +17,7 @@ import {
 } from "../ui/form";
 import { Button } from "../ui/button";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 const formSchema = z.object({
   name: z.string().min(1),
@@ -38,9 +39,13 @@ export const StoreModal = () => {
           setLoading(true);
           const response = await axios.post("/api/stores", values);
         //   window.location.assign(`/${response.data.id}`);
-          console.log(response.data);
+        console.log(response.data);
+        toast.success("Toko berhasil dibuat");
+        window.location.assign(`/${response.data.id}`)
     } catch (error) {
-      console.log(error);
+      toast.error("Gagal membuat toko");
+      } finally {
+        setLoading(false);
     }
   };
 
@@ -62,17 +67,19 @@ export const StoreModal = () => {
                   <FormItem>
                     <FormLabel>Nama Toko</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nama Toko" {...field} />
+                      <Input placeholder="Nama Toko" {...field}
+                      disabled={loading}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <div className="pt-6 space-x-2 flex items-center justify-end w-full">
-                <Button variant="outline" onClick={storeModal.onClose}>
+                <Button variant="outline" onClick={storeModal.onClose} disabled={loading}>
                   Cancel
                 </Button>
-                <Button type="submit">Continue</Button>
+                <Button type="submit" disabled={loading}>Continue</Button>
               </div>
             </form>
           </Form>
